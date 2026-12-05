@@ -10,7 +10,8 @@ const name = `geet_test_${process.pid}_${Date.now()}`;
 const base = { ...process.env, PGDATABASE: process.env.PGDATABASE_ADMIN ?? 'postgres' };
 
 function psql(args, env = base) {
-  return spawnSync('psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', ...args], {
+  // Never wait for an interactive password prompt in CI or agent runs.
+  return spawnSync('psql', ['-X', '-w', '-q', '-v', 'ON_ERROR_STOP=1', ...args], {
     env,
     encoding: 'utf8',
   });
