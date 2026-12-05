@@ -2,7 +2,7 @@
    Goal: the app looks and works the same offline as online, using whatever was cached while online. */
 const AUDIO = 'geet-audio-v1';       // saved songs (also written by src/lib/offline.ts)
 const COVERS = 'geet-covers-v1';     // artwork of saved songs (also written by src/lib/offline.ts)
-const SHELL = 'geet-shell-v4';       // static assets
+const SHELL = 'geet-shell-v5';       // static assets
 const PAGES = 'geet-pages-v2';       // HTML of pages the person has visited
 const DATA = 'geet-data-v1';         // small API responses that are safe to reuse offline (lyrics)
 const KEEP = [AUDIO, COVERS, SHELL, PAGES, DATA];
@@ -13,11 +13,15 @@ self.addEventListener('install', (e) => {
     '/icons/shortcut-search-96.png', '/icons/shortcut-library-96.png', '/icons/shortcut-offline-96.png',
     '/illustrations/offline.svg', '/illustrations/cover-fallback.svg', '/illustrations/no-downloads.svg',
     '/illustrations/no-results.svg', '/illustrations/error.svg',
-  ])).then(() => self.skipWaiting()));
+  ])));
 });
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => !KEEP.includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim())
 ));
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
 
 async function serveOfflineAudio(req, id) {
   const cache = await caches.open(AUDIO);

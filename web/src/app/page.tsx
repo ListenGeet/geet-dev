@@ -1,4 +1,12 @@
 import HomeScreen, { type HomeData } from './HomeScreen';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: { absolute: 'Geet · Music sounds better together' },
+  description:
+    'Free music with friends. Listen together, build playlists, and save songs for offline.',
+  alternates: { canonical: 'https://listengeet.com' },
+};
 
 export const revalidate = 60;
 

@@ -16,7 +16,7 @@ A free, mobile-first music app built around sharing songs and listening with fri
 
 Geet is an independent music project for sharing songs with the people you care about. The product is designed for a Punjabi, Hindi and English catalogue, with a phone-first interface and an installable web app.
 
-The public site is live at [listengeet.com](https://listengeet.com). This repository is being built in phases: the current web home page is the foundation placeholder, and the catalogue and listening features described in the product brief are planned work. See [`phases/`](phases/) for the implementation sequence and [`docs/00-product-brief.md`](docs/00-product-brief.md) for the product scope.
+The app is implemented through Phase 6, with Phase 7 focused on launch hardening. Features and external services still require the acceptance checks in [`phases/`](phases/) before public launch. See [`docs/00-product-brief.md`](docs/00-product-brief.md) for product scope.
 
 ## Product direction
 
@@ -25,7 +25,7 @@ The public site is live at [listengeet.com](https://listengeet.com). This reposi
 - **Keep music close:** an installable PWA designed for mobile, with offline listening in the product plan.
 - **Built for its catalogue:** Punjabi, Hindi and English are the initial focus.
 
-These describe the product direction; check the phase documents for what is implemented today.
+The phase briefs describe the implemented scope and outstanding launch checks.
 
 ## Project structure
 
@@ -69,7 +69,7 @@ npm run test:sql
 npm run build
 ```
 
-SQL integration checks require a local PostgreSQL service. Some scripts are scaffolding while their corresponding build phases are pending; consult [`phases/`](phases/) before relying on them.
+SQL integration checks require a local PostgreSQL service. Build and acceptance status is tracked in [`phases/`](phases/).
 
 ## Documentation
 
@@ -81,6 +81,11 @@ SQL integration checks require a local PostgreSQL service. Some scripts are scaf
 - [CI and open-source setup](docs/16-ci-and-open-source.md)
 - [Build order](docs/17-build-order-for-claude-code.md)
 - [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md)
+- [Backup and restore runbook](docs/backup-restore.md)
+- [Secret rotation runbook](docs/secret-rotation.md)
+- [Urgent track removal runbook](docs/urgent-track-removal.md)
+- [Free-tier limit runbook](docs/free-tier-limits.md)
+- [Third-party license list](THIRD_PARTY_LICENSES.md)
 
 ## Contributing
 

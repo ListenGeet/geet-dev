@@ -25,7 +25,10 @@
     "build": "npm run build --workspaces --if-present",
     "storage:migrate": "node scripts/storage-migrate.mjs",
     "seed:tones": "node scripts/seed-tones.mjs",
-    "backup": "node scripts/backup.mjs"
+    "backup": "node scripts/backup.mjs",
+    "backup:restore": "node scripts/restore-backup.mjs",
+    "licenses": "node scripts/third-party-licenses.mjs",
+    "licenses:check": "node scripts/third-party-licenses.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

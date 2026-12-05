@@ -13,13 +13,20 @@ import { callApi } from '@/lib/api';
 
 type ArtistData = { name: string; tracks: Track[] };
 
-export function ArtistPage({ artistKey }: { artistKey: string }) {
+export function ArtistPage({
+  artistKey,
+  initialData,
+}: {
+  artistKey: string;
+  initialData: ArtistData | null;
+}) {
   const player = usePlayer();
   const { status } = useMe();
-  const [data, setData] = useState<ArtistData | null>(null);
+  const [data, setData] = useState<ArtistData | null>(initialData);
   const [error, setError] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
+    if (initialData) return;
     let mounted = true;
     callApi<ArtistData>(`/api/artists/${encodeURIComponent(artistKey)}`)
       .then((value) => {
@@ -31,7 +38,7 @@ export function ArtistPage({ artistKey }: { artistKey: string }) {
     return () => {
       mounted = false;
     };
-  }, [artistKey]);
+  }, [artistKey, initialData]);
 
   if (!data)
     return (
@@ -61,6 +68,17 @@ export function ArtistPage({ artistKey }: { artistKey: string }) {
   const popular = data.tracks.slice(0, 5);
   return (
     <main className="public-page artist-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'MusicGroup',
+            name: data.name,
+            url: `https://listengeet.com/artist/${encodeURIComponent(artistKey)}`,
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       <header className="artist-hero">
         <Image
           className="artist-avatar"

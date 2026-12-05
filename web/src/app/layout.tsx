@@ -17,8 +17,9 @@ const dev = isDevSite(appUrl);
 
 export const metadata: Metadata = {
   metadataBase: appUrl ? new URL(appUrl) : undefined,
-  title: 'Geet',
-  description: 'Free music with friends.',
+  title: { default: 'Geet · Music sounds better together', template: '%s · Geet' },
+  description:
+    'Free music with friends. Listen together, build playlists, and save songs for offline.',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
     images: [{ url: '/og/geet-default.jpg', width: 1200, height: 630 }],
   },
   twitter: { card: 'summary_large_image', images: ['/og/geet-default.jpg'] },
-  robots: dev ? { index: false, follow: false } : undefined,
+  robots: dev ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

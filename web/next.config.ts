@@ -26,6 +26,27 @@ const config: NextConfig = {
           { key: 'Service-Worker-Allowed', value: '/' },
         ],
       },
+      ...[
+        '/admin/:path*',
+        '/assistant/:path*',
+        '/chat/:path*',
+        '/email/unsubscribe/:path*',
+        '/friends/:path*',
+        '/j/:path*',
+        '/jam/:path*',
+        '/library/:path*',
+        '/onboarding/:path*',
+        '/playlist/:path*',
+        '/profile/:path*',
+        '/search/:path*',
+        '/sign-in/:path*',
+        '/sign-up/:path*',
+        '/u/:path*',
+        '/upload/:path*',
+      ].map((source) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
     ];
   },
   // docs/19 contract 2: the service worker watches same-origin /api/cover and /api/lyrics.
