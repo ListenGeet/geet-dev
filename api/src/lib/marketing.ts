@@ -4,10 +4,16 @@ import { escapeHtml } from './email/render';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function key() {
-  const value = process.env.CRON_SECRET;
-  if (!value || value.length < 16)
-    throw new Error('CRON_SECRET must be set to sign unsubscribe links');
+  const value = process.env.UNSUBSCRIBE_SECRET || process.env.CRON_SECRET;
+  if (!value || value.length < 24)
+    throw new Error('UNSUBSCRIBE_SECRET must be set to sign unsubscribe links');
   return value;
+}
+
+function acceptedKeys() {
+  return [...new Set([process.env.UNSUBSCRIBE_SECRET, process.env.CRON_SECRET])].filter(
+    (value): value is string => Boolean(value && value.length >= 24),
+  );
 }
 
 export function makeUnsubscribeToken(profileId: string): string {
@@ -19,15 +25,17 @@ export function makeUnsubscribeToken(profileId: string): string {
 export function readUnsubscribeToken(token: string): string | null {
   const [profileId, signature, extra] = token.split('.');
   if (extra || !profileId || !signature || !uuid.test(profileId)) return null;
-  let expected: Buffer;
   let actual: Buffer;
   try {
-    expected = createHmac('sha256', key()).update(profileId).digest();
     actual = Buffer.from(signature, 'base64url');
   } catch {
     return null;
   }
-  return actual.length === expected.length && timingSafeEqual(actual, expected) ? profileId : null;
+  for (const secret of acceptedKeys()) {
+    const expected = createHmac('sha256', secret).update(profileId).digest();
+    if (actual.length === expected.length && timingSafeEqual(actual, expected)) return profileId;
+  }
+  return null;
 }
 
 export function absoluteAppUrl(path: string): string {

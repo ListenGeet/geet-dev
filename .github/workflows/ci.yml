@@ -78,6 +78,5 @@ jobs:
           AI_API_KEY: ci-ai-key
           AI_BASE_URL: https://ai.example.com/v1
           AI_MODEL: ci-model
-      - name: Dependency audit (report only)
-        run: npm audit --omit=dev --audit-level=high
-        continue-on-error: true
+      - name: Dependency audit
+        run: npm audit --audit-level=high

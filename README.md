@@ -16,7 +16,7 @@ A free, mobile-first music app built around sharing songs and listening with fri
 
 Geet is an independent music project for sharing songs with the people you care about. The product is designed for a Punjabi, Hindi and English catalogue, with a phone-first interface and an installable web app.
 
-The app is implemented through Phase 6, with Phase 7 focused on launch hardening. Features and external services still require the acceptance checks in [`phases/`](phases/) before public launch. See [`docs/00-product-brief.md`](docs/00-product-brief.md) for product scope.
+All seven build phases are complete. Production verification and the remaining hosted or owner checks are tracked in [`docs/PROD_REPORT.md`](docs/PROD_REPORT.md) and [`GEET_OWNER_TASKS.md`](GEET_OWNER_TASKS.md). See [`docs/00-product-brief.md`](docs/00-product-brief.md) for product scope.
 
 ## Product direction
 
@@ -45,11 +45,12 @@ The phase briefs describe the implemented scope and outstanding launch checks.
 
 ```sh
 nvm use
-npm install
+npm ci
 cp .env.example web/.env.local
+cp .env.example api/.env.local
 ```
 
-Review [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md) before starting the services. The API also needs `NEXT_PUBLIC_APP_URL` and `CORS_ORIGINS` in `api/.env.local`.
+Review [`.env.example`](.env.example) and the [hosting and environment guide](docs/12-architecture-hosting-dns.md) before starting the services. `web/.env.local` should contain only browser-safe `NEXT_PUBLIC_*` settings (including the Supabase anon key); keep service-role, Clerk, Resend, B2, cron, worker, and unsubscribe secrets in `api/.env.local`. Set `REQUIRE_ENV=1` to make missing required variables fail the build. The checked-in example contains placeholders, not working credentials.
 
 In separate terminals:
 
@@ -82,6 +83,9 @@ SQL integration checks require a local PostgreSQL service. Build and acceptance 
 - [Build order](docs/17-build-order-for-claude-code.md)
 - [Accessibility, performance and SEO](docs/18-accessibility-performance-seo.md)
 - [Backup and restore runbook](docs/backup-restore.md)
+- [Production runbook](docs/RUNBOOK.md)
+- [Production verification report](docs/PROD_REPORT.md)
+- [Spec and implementation changes](docs/CHANGES.md)
 - [Secret rotation runbook](docs/secret-rotation.md)
 - [Urgent track removal runbook](docs/urgent-track-removal.md)
 - [Free-tier limit runbook](docs/free-tier-limits.md)

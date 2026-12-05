@@ -77,6 +77,8 @@ API allows only: `https://listengeet.com`, `https://dev.listengeet.com`, plus `h
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MODEL_FALLBACK` | | ✔ | Doc 08 |
 | `AI_DAILY_LIMIT`, `AI_GLOBAL_RPM` | | ✔ | Defaults 30 and 30 |
 | `CRON_SECRET` | | ✔ | Min 24 chars. Guards `/api/cron/*` |
+| `UNSUBSCRIBE_SECRET` | | ✔ | Distinct 24+ char key for unsubscribe links; old links signed by `CRON_SECRET` remain accepted during rotation |
+| `RESEND_WEBHOOK_SECRET` | | ✔ | Verify Resend webhook signatures |
 | `ADMIN_EMAILS` | | ✔ | Comma separated |
 | `CORS_ORIGINS` | | ✔ | Comma separated |
 | `WORKER_SECRET` | | ✔ | Shared with the GitHub transcode workflow |

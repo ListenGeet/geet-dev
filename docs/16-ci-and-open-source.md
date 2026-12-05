@@ -23,7 +23,7 @@
 
 | File | Trigger | What it does | Changed from yours |
 |---|---|---|---|
-| `ci.yml` | push to main/master, every PR | Postgres 16 service, install, typecheck, lint, format check, unit tests, SQL tests, build with **dummy** environment (`REQUIRE_ENV=1`), npm audit (report only) | Added `permissions: contents: read`, a worker syntax check, and dummy values for the new variables (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WORKER_SECRET`, `UPLOAD_MODE`) |
+| `ci.yml` | push to main/master, every PR | Postgres 16 service, install, typecheck, lint, format check, unit tests, SQL tests, build with **dummy** environment (`REQUIRE_ENV=1`), npm audit (fails on high or critical issues) | Added `permissions: contents: read`, a worker syntax check, and dummy values for the new variables (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WORKER_SECRET`, `UPLOAD_MODE`) |
 | `transcode.yml` | `repository_dispatch` (instant), every 15 min, manual | Drains the upload queue with ffmpeg (doc 14) | **New** |
 | `keepalive.yml` | daily | Pings the API's keepalive and health endpoints so free Supabase never pauses | Runs for **production and dev**; guarded for forks; uses GitHub Environments for secrets |
 | `backup.yml` | weekly, manual | Exports catalog and config | **Encrypted** with AES-256 before upload; guarded for forks |

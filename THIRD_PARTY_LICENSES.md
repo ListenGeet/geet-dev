@@ -159,7 +159,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | chai                                                            | 6.3.0        | MIT                                      |
 | client-only                                                     | 0.0.1        | MIT                                      |
 | content-type                                                    | 3.1.1        | MIT                                      |
-| cross-spawn                                                     | 7.0.6        | MIT                                      |
+| cross-spawn                                                     | 7.1.2        | MIT                                      |
 | csstype                                                         | 3.2.4        | MIT                                      |
 | data-urls                                                       | 8.0.0        | MIT                                      |
 | debug                                                           | 4.4.3        | MIT                                      |
@@ -241,7 +241,7 @@ Generated from `package-lock.json`. Check each package license before changing o
 | magic-string                                                    | 1.4.5        | MIT                                      |
 | media-typer                                                     | 2.0.0        | MIT                                      |
 | minimalistic-assert                                             | 1.0.1        | ISC                                      |
-| minimatch                                                       | 11.0.9       | BlueOak-1.0.0                            |
+| minimatch                                                       | 11.0.10      | BlueOak-1.0.0                            |
 | ms                                                              | 2.1.3        | MIT                                      |
 | music-metadata                                                  | 12.3.5       | MIT                                      |
 | nanoid                                                          | 3.3.20       | MIT                                      |

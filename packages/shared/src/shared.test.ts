@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { apiEnv, assertEnv, corsHeaders, parseOrigins, validateEnv } from './index';
+import { apiEnv, assertEnv, corsHeaders, parseOrigins, validateEnv, webEnv } from './index';
 
 const fullApiEnv = {
   NEXT_PUBLIC_APP_URL: 'https://a.example.com',
   CORS_ORIGINS: 'https://a.example.com, http://localhost:3000',
   CLERK_SECRET_KEY: 'sk_test_0123456789',
   CLERK_WEBHOOK_SECRET: 'whsec_0123456789abcdef',
+  CRON_SECRET: 'cron-secret-for-tests-0123456789',
   NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
   SUPABASE_SERVICE_ROLE_KEY: 'service-role-0123',
   RESEND_API_KEY: 're_0123456789',
+  RESEND_WEBHOOK_SECRET: 'whsec_resend_0123456789',
+  UNSUBSCRIBE_SECRET: 'unsubscribe-secret-0123456789',
   EMAIL_FROM_SECURITY: 'Geet Security <security@a.example.com>',
   EMAIL_FROM_HELLO: 'Geet <hello@a.example.com>',
   EMAIL_FROM_MARKETING: 'Geet News <marketing@a.example.com>',
@@ -43,6 +46,21 @@ describe('validateEnv', () => {
       'NEXT_PUBLIC_APP_URL must be a URL',
       'EMAIL_FROM_HELLO must look like Name <address@domain>',
     ]);
+  });
+  it('requires the browser Supabase credentials used for realtime', () => {
+    expect(validateEnv(webEnv, {}).filter((issue) => issue.includes('SUPABASE'))).toEqual([
+      'NEXT_PUBLIC_SUPABASE_URL is missing',
+      'NEXT_PUBLIC_SUPABASE_ANON_KEY is missing',
+    ]);
+    expect(
+      validateEnv(webEnv, {
+        NEXT_PUBLIC_APP_URL: 'https://a.example.com',
+        NEXT_PUBLIC_API_URL: 'https://api.example.com',
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: 'pk_test_example',
+        NEXT_PUBLIC_SUPABASE_URL: 'https://x.supabase.co',
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-example-key',
+      }),
+    ).toEqual([]);
   });
 });
 

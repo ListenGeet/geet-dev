@@ -32,6 +32,8 @@ export const webEnv: EnvRule[] = [
     name: 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
     check: (v) => (v.startsWith('pk_') ? null : 'must start with pk_'),
   },
+  { name: 'NEXT_PUBLIC_SUPABASE_URL', check: isUrl },
+  { name: 'NEXT_PUBLIC_SUPABASE_ANON_KEY', minLength: 8 },
 ];
 
 const emailFrom = (v: string) =>
@@ -42,9 +44,12 @@ export const apiEnv: EnvRule[] = [
   { name: 'CORS_ORIGINS', check: origins },
   { name: 'CLERK_SECRET_KEY', minLength: 8 },
   { name: 'CLERK_WEBHOOK_SECRET', minLength: 16 },
+  { name: 'CRON_SECRET', minLength: 24 },
   { name: 'NEXT_PUBLIC_SUPABASE_URL', check: isUrl },
   { name: 'SUPABASE_SERVICE_ROLE_KEY', minLength: 8 },
   { name: 'RESEND_API_KEY', minLength: 8 },
+  { name: 'RESEND_WEBHOOK_SECRET', minLength: 16 },
+  { name: 'UNSUBSCRIBE_SECRET', minLength: 24 },
   { name: 'EMAIL_FROM_SECURITY', check: emailFrom },
   { name: 'EMAIL_FROM_HELLO', check: emailFrom },
   { name: 'EMAIL_FROM_MARKETING', check: emailFrom },
