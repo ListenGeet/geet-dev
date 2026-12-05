@@ -10,13 +10,14 @@ import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import { callApi } from '@/lib/api';
 
-export function TrackSharePage({ id }: { id: string }) {
+export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack: Track | null }) {
   const { status } = useMe();
   const player = usePlayer();
-  const [track, setTrack] = useState<Track | null>(null);
+  const [track, setTrack] = useState<Track | null>(initialTrack);
   const [gone, setGone] = useState(false);
   const [error, setError] = useState(false);
   useEffect(() => {
+    if (initialTrack) return;
     let active = true;
     callApi<{ track: Track }>(`/api/tracks/${id}`)
       .then((result) => {
@@ -31,7 +32,7 @@ export function TrackSharePage({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, initialTrack]);
   if (!track)
     return (
       <main className="share-page public-page">
@@ -54,6 +55,18 @@ export function TrackSharePage({ id }: { id: string }) {
     );
   return (
     <main className="share-page public-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'MusicRecording',
+            name: track.title,
+            byArtist: { '@type': 'MusicGroup', name: track.artist },
+            url: `https://listengeet.com/t/${encodeURIComponent(track.id)}`,
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       <Image
         className="share-cover"
         src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}

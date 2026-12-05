@@ -39,6 +39,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run licenses:check
       - run: npm run typecheck
       - name: Worker syntax check
         run: node --check worker/transcode.mjs

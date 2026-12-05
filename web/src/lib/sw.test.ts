@@ -11,8 +11,8 @@ const install = sw.slice(
 const precached = [...install.matchAll(/'(\/[^']+)'/g)].map((m) => m[1] as string);
 
 describe('sw.js', () => {
-  it('uses the v4 shell cache and keeps the other cache names', () => {
-    expect(sw).toContain("const SHELL = 'geet-shell-v4'");
+  it('uses the v5 shell cache and keeps the other cache names', () => {
+    expect(sw).toContain("const SHELL = 'geet-shell-v5'");
     expect(sw).not.toContain('geet-shell-v3');
     for (const n of ['geet-audio-v1', 'geet-covers-v1', 'geet-pages-v2', 'geet-data-v1'])
       expect(sw).toContain(n);
@@ -35,5 +35,10 @@ describe('sw.js', () => {
   it('falls back to /offline.html and not to the home page shell', () => {
     expect(sw).toContain("caches.match('/offline.html')");
     expect(sw).not.toContain("cache.match('/'");
+  });
+
+  it('waits for a user reload before activating an update', () => {
+    expect(sw).toContain("event.data?.type === 'SKIP_WAITING'");
+    expect(install).not.toContain('skipWaiting');
   });
 });

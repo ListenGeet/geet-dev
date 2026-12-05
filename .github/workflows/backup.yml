@@ -1,7 +1,7 @@
 name: backup
 
-# Weekly catalog and config export (tracks, track_files, track_lyrics, promos).
-# No emails, credentials, messages, or listening history.
+# Weekly catalogue export (tracks, file metadata, lyrics, promos, ID-only profile references).
+# No usernames, emails, credentials, messages, or listening history.
 #
 # CHANGED FOR A PUBLIC REPOSITORY: artifacts of public repos can be downloaded by any signed-in
 # GitHub user, so the export is encrypted with AES-256 before upload. Without the passphrase it is noise.

@@ -12,15 +12,24 @@ import {
   UsersThree,
 } from '@phosphor-icons/react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { AccountMenu } from '@/components/auth/AccountMenu';
 import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/auth/MeProvider';
-import { PlayerChrome } from '@/components/player/PlayerChrome';
 import { usePlayer } from '@/components/player/PlayerProvider';
 import { useLocale, type Language } from '@/lib/locale';
-import { NotificationsSheet } from '@/components/social/NotificationsSheet';
+
+const NotificationsSheet = dynamic(
+  () =>
+    import('@/components/social/NotificationsSheet').then((module) => module.NotificationsSheet),
+  { ssr: false },
+);
+const PlayerChrome = dynamic(
+  () => import('@/components/player/PlayerChrome').then((module) => module.PlayerChrome),
+  { ssr: false },
+);
 
 const tabs = [
   { href: '/', key: 'home' as const, Icon: House },
@@ -159,6 +168,7 @@ function NavItems({
           <Link
             key={href}
             href={href}
+            prefetch={false}
             className={`nav-item ${active ? 'nav-active' : ''}`}
             aria-current={active ? 'page' : undefined}
             onClick={(event) => {
@@ -495,10 +505,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [unreadSocial, setUnreadSocial] = useState(0);
   const { api, status } = useMe();
+  const player = usePlayer();
   const bare =
     pathname.startsWith('/sign-in') ||
     pathname.startsWith('/sign-up') ||
     pathname === '/onboarding';
+  const adminPage = pathname.startsWith('/admin');
   const title = pageTitle(pathname);
   const showFooter =
     pathname === '/' ||
@@ -507,14 +519,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     ['/terms', '/privacy', '/copyright'].includes(pathname);
 
   useEffect(() => {
-    if (status !== 'ready') return;
+    if (status !== 'ready' || adminPage) return;
     void api<{ unreadCount: number }>('/api/notifications')
       .then((d) => setUnreadNotifications(d.unreadCount ?? 0))
       .catch(() => undefined);
-  }, [status, api]);
+  }, [adminPage, status, api]);
 
   useEffect(() => {
-    if (status !== 'ready') return;
+    if (status !== 'ready' || adminPage) return;
     const refreshSocialUnread = () => {
       void Promise.all([
         api<{ items: { unreadCount: number }[] }>('/api/conversations'),
@@ -530,7 +542,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     refreshSocialUnread();
     window.addEventListener('geet:refresh-social-unread', refresh);
     return () => window.removeEventListener('geet:refresh-social-unread', refresh);
-  }, [status, api]);
+  }, [adminPage, status, api]);
 
   useEffect(() => {
     setOffline(!navigator.onLine);
@@ -569,6 +581,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   if (bare) return <>{children}</>;
+  if (adminPage)
+    return (
+      <div className="admin-app">
+        <header className="admin-shell-header">
+          <div>
+            <img src="/brand/geet-wordmark-white-bars.png" alt="Geet" width={62} height={20} />
+            <span>Admin</span>
+          </div>
+          <Link href="/">Back to Geet</Link>
+        </header>
+        {children}
+      </div>
+    );
   return (
     <div className={`app-shell ${scrolled ? 'has-scrolled' : ''}`}>
       <header className="phone-header">
@@ -657,15 +682,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </div>
       </div>
-      <PlayerChrome />
+      {player.track ? <PlayerChrome /> : null}
       {!pathname.startsWith('/chat/') ? (
         <NavItems mode="bottom" unreadFriends={unreadSocial} />
       ) : null}
-      <NotificationsSheet
-        isOpen={notificationsOpen}
-        onClose={() => setNotificationsOpen(false)}
-        onUnreadChange={setUnreadNotifications}
-      />
+      {notificationsOpen ? (
+        <NotificationsSheet
+          isOpen
+          onClose={() => setNotificationsOpen(false)}
+          onUnreadChange={setUnreadNotifications}
+        />
+      ) : null}
       {toast ? (
         <div className="app-toast" role="status">
           {toast}
