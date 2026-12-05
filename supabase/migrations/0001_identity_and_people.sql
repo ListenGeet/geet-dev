@@ -39,6 +39,8 @@ alter table public.identities
 create index if not exists identities_profile_idx on public.identities (profile_id);
 
 -- Maps the Clerk `sub` in the request token to a profile. Security definer so it can read identities.
+-- Legacy databases may already define public.uid() with a different return type.
+drop function if exists public.uid() cascade;
 create or replace function public.uid() returns uuid
 language sql stable security definer set search_path = public
 as $$
