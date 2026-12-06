@@ -270,7 +270,7 @@ export const GET = withUser(
         .order('created_at', { ascending: false })
         .limit(50),
       countEquals('profiles', 'email_news', true),
-      count('email_suppressions'),
+      count('email_suppressions', 'profile_id'),
     ]);
     if (campaignError) throw new Error(`admin emails: ${campaignError.message}`);
     const today = new Date().toISOString().slice(0, 10);
