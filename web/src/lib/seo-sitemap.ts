@@ -6,7 +6,7 @@ export const SEO_SITEMAP_REVALIDATE = 86_400;
 export type SeoCatalogPage = {
   count: number;
   tracks: { id: string; lastModified: string }[];
-  artists: { key: string; lastModified: string }[];
+  artists: (string | { key: string; lastModified: string })[];
 };
 
 export async function getSeoCatalogPage(page: number): Promise<SeoCatalogPage> {

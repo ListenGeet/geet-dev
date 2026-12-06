@@ -41,15 +41,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
     const artistDates = new Map<string, string>();
     for (const page of pages) {
+      const pageLastModified = page.tracks.reduce(
+        (latest, track) => (track.lastModified > latest ? track.lastModified : latest),
+        '',
+      );
       for (const track of page.tracks) {
         entries.push(
           `<url><loc>${xmlEscape(`${SEO_SITE}/t/${encodeURIComponent(track.id)}`)}</loc><lastmod>${xmlEscape(track.lastModified)}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`,
         );
       }
       for (const artist of page.artists) {
-        const previous = artistDates.get(artist.key);
-        if (!previous || artist.lastModified > previous)
-          artistDates.set(artist.key, artist.lastModified);
+        const key = typeof artist === 'string' ? artist : artist.key;
+        const lastModified =
+          typeof artist === 'string' ? pageLastModified : artist.lastModified || pageLastModified;
+        if (!key || !lastModified) continue;
+        const previous = artistDates.get(key);
+        if (!previous || lastModified > previous) artistDates.set(key, lastModified);
       }
     }
     for (const [artist, lastModified] of artistDates) {
