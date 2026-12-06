@@ -5,6 +5,7 @@ import { assertEnv, webEnv, webSecurityHeaders } from '@geet/shared';
 assertEnv('web', webEnv, process.env);
 
 const isDev = process.env.NODE_ENV !== 'production';
+const noindexBuild = process.env.VERCEL_ENV !== 'production';
 const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');
 
 const config: NextConfig = {
@@ -16,7 +17,11 @@ const config: NextConfig = {
     return [
       {
         source: '/:path*',
-        headers: webSecurityHeaders({ dev: isDev, extraConnect: apiUrl ? [apiUrl] : [] }),
+        headers: [
+          ...webSecurityHeaders({ dev: isDev, extraConnect: apiUrl ? [apiUrl] : [] }),
+          // Preview and development deployments must never be indexed.
+          ...(noindexBuild ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
+        ],
       },
       // The service worker must never be served from a stale cache.
       {

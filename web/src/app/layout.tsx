@@ -16,8 +16,8 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL;
 const dev = isDevSite(appUrl);
 
 export const metadata: Metadata = {
-  metadataBase: appUrl ? new URL(appUrl) : undefined,
-  title: { default: 'Geet · Music sounds better together', template: '%s · Geet' },
+  metadataBase: new URL('https://listengeet.com'),
+  title: { default: 'Geet - Listen to Music Free | listengeet.com', template: '%s | Geet' },
   description:
     'Free music with friends. Listen together, build playlists, and save songs for offline.',
   manifest: '/manifest.webmanifest',
@@ -36,7 +36,10 @@ export const metadata: Metadata = {
     images: [{ url: '/og/geet-default.jpg', width: 1200, height: 630 }],
   },
   twitter: { card: 'summary_large_image', images: ['/og/geet-default.jpg'] },
-  robots: dev ? { index: false, follow: false } : { index: true, follow: true },
+  robots:
+    dev || process.env.VERCEL_ENV !== 'production'
+      ? { index: false, follow: false }
+      : { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

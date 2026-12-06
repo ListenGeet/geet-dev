@@ -1,4 +1,10 @@
 import { SearchScreen } from './SearchScreen';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Search music',
+  robots: { index: false, follow: true },
+};
 
 export default async function SearchPage({
   searchParams,

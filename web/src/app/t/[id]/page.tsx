@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       return { title: 'Song', robots: { index: false, follow: false } };
     const { track } = result;
     return {
-      title: track.title,
-      description: `${track.title} by ${track.artist} on Geet.`,
+      title: `${track.title} by ${track.artist} - Listen on Geet`,
+      description: `Listen to ${track.title} by ${track.artist} on Geet.`,
       alternates: { canonical: `https://listengeet.com/t/${encodeURIComponent(id)}` },
       openGraph: {
         title: track.title,

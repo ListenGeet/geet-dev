@@ -9,7 +9,12 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@geet/shared'],
   async headers() {
-    return [{ source: '/:path*', headers: apiSecurityHeaders() }];
+    return [
+      {
+        source: '/:path*',
+        headers: [...apiSecurityHeaders(), { key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+    ];
   },
 };
 

@@ -28,7 +28,7 @@ export async function generateMetadata({
     return { title: 'Artist', robots: { index: false, follow: false } };
   const { artist } = result;
   return {
-    title: artist.name,
+    title: `${artist.name} - Songs & Albums | Geet`,
     description: `Listen to ${artist.name} on Geet.`,
     alternates: { canonical: `https://listengeet.com/artist/${encodeURIComponent(key)}` },
   };
