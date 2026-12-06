@@ -173,7 +173,7 @@ export default function HomePage({ initialData }: { initialData: HomeData | null
                   key={track.id}
                   track={track}
                   list={data.newTracks}
-                  priority={index === 0}
+                  priority={index === 0 && !data.promos?.length}
                 />
               ))}
             </div>

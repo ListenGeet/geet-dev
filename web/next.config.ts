@@ -69,12 +69,14 @@ const config: NextConfig = {
   },
   // docs/19 contract 2: the service worker watches same-origin /api/cover and /api/lyrics.
   async rewrites() {
-    if (!apiUrl) return [];
-    return [
-      { source: '/api/cover/:id', destination: `${apiUrl}/api/cover/:id` },
-      { source: '/api/lyrics/:id', destination: `${apiUrl}/api/lyrics/:id` },
-      { source: '/api/:path*', destination: `${apiUrl}/api/:path*` },
-    ];
+    const apiRewrites = apiUrl
+      ? [
+          { source: '/api/cover/:id', destination: `${apiUrl}/api/cover/:id` },
+          { source: '/api/lyrics/:id', destination: `${apiUrl}/api/lyrics/:id` },
+          { source: '/api/:path*', destination: `${apiUrl}/api/:path*` },
+        ]
+      : [];
+    return [{ source: '/sitemap/:id.xml', destination: '/sitemap/:id' }, ...apiRewrites];
   },
 };
 

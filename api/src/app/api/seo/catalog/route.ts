@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     const blocked = await limited(request, `ip:${clientIp(request)}:seo-catalog`, 120, 60);
     if (blocked) return blocked;
     const rawPage = Number(new URL(request.url).searchParams.get('page') ?? '0');
-    if (!Number.isSafeInteger(rawPage) || rawPage < 0 || rawPage > 1000) {
+    if (!Number.isSafeInteger(rawPage) || rawPage < 0 || rawPage > 50_000) {
       return fail(request, 'invalid', 'That sitemap page is not valid.');
     }
     const { data, count, error } = await db()

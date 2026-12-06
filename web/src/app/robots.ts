@@ -33,24 +33,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         '/*?*',
       ],
     },
-    sitemap: await sitemapUrls(),
+    sitemap: 'https://listengeet.com/sitemap.xml',
     host: 'https://listengeet.com',
   };
-}
-
-async function sitemapUrls(): Promise<string[]> {
-  const api = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');
-  if (!api) return [];
-  try {
-    const response = await fetch(`${api}/api/seo/catalog?page=0`, { next: { revalidate: 86_400 } });
-    if (!response.ok) return [];
-    const result = (await response.json()) as { count: number };
-    const sitemapCount = Math.max(1, Math.ceil(result.count / 10_000));
-    return Array.from(
-      { length: sitemapCount },
-      (_, id) => `https://listengeet.com/sitemap/${id}.xml`,
-    );
-  } catch {
-    return [];
-  }
 }
