@@ -7,11 +7,12 @@ import PromoBanner, { type Promo } from '@/components/catalogue/PromoBanner';
 import { useMe } from '@/components/auth/MeProvider';
 import { usePlayer } from '@/components/player/PlayerProvider';
 
-type Tab = 'overview' | 'reports' | 'tracks' | 'promos' | 'emails' | 'usage';
+type Tab = 'overview' | 'reports' | 'tracks' | 'artists' | 'promos' | 'emails' | 'usage';
 const tabs: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'reports', label: 'Reports' },
   { id: 'tracks', label: 'Tracks' },
+  { id: 'artists', label: 'Artists' },
   { id: 'promos', label: 'Promos' },
   { id: 'emails', label: 'Emails' },
   { id: 'usage', label: 'Usage' },
@@ -101,6 +102,9 @@ export default function AdminPage() {
   const [promoDraft, setPromoDraft] = useState<PromoDraft | null>(null);
   const [promoFile, setPromoFile] = useState<File | null>(null);
   const [promoSaving, setPromoSaving] = useState(false);
+  const [artistName, setArtistName] = useState('');
+  const [artistFile, setArtistFile] = useState<File | null>(null);
+  const [artistSaving, setArtistSaving] = useState(false);
 
   useEffect(() => {
     if (status !== 'ready' || me?.role !== 'admin') return;
@@ -240,6 +244,26 @@ export default function AdminPage() {
   async function deletePromo(promo: PromoRow) {
     if (!window.confirm(`Delete the promo â€œ${promo.title}â€?`)) return;
     await post('/api/admin/promos', 'DELETE', { id: promo.id });
+  }
+
+  async function saveArtistImage(event: FormEvent) {
+    event.preventDefault();
+    if (!artistFile) return;
+    setArtistSaving(true);
+    setError('');
+    try {
+      const grant = await api<{ imagePath: string; url: string; method: 'PUT'; headers: Record<string, string> }>(
+        '/api/admin/artists/image',
+        { method: 'POST', body: { artist: artistName, contentType: artistFile.type, size: artistFile.size } },
+      );
+      const response = await fetch(grant.url, { method: grant.method, headers: grant.headers, body: artistFile });
+      if (!response.ok) throw new Error('Artist image upload failed. Try again.');
+      setArtistName('');
+      setArtistFile(null);
+      reload();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Artist image could not be uploaded.');
+    } finally { setArtistSaving(false); }
   }
 
   if (status === 'guest')
@@ -811,6 +835,23 @@ export default function AdminPage() {
                   Delete
                 </button>
               </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {tab === 'artists' && data ? (
+        <section>
+          <h1>Artist images</h1>
+          <p>Upload a JPG, PNG or WebP image, up to 2 MB. Credits are matched without regard to letter case.</p>
+          <form className="admin-promo-editor" onSubmit={(event) => void saveArtistImage(event)}>
+            <label>Artist name<input required maxLength={120} value={artistName} onChange={(event) => setArtistName(event.target.value)} /></label>
+            <label>Image · JPG, PNG or WebP, up to 2 MB<input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setArtistFile(event.target.files?.[0] ?? null)} /></label>
+            <button className="btn btn-primary" disabled={artistSaving || !artistFile}>{artistSaving ? 'Uploading…' : 'Upload image'}</button>
+          </form>
+          <div className="admin-promo-list">
+            {((data.items ?? []) as { artist_key: string; version: number; updated_at: string }[]).map((item) => (
+              <article key={item.artist_key}><div><strong>{item.artist_key}</strong><small>Updated {new Date(item.updated_at).toLocaleDateString()} · version {item.version}</small></div><Link href={`/artist/${encodeURIComponent(item.artist_key)}`}>View artist</Link></article>
             ))}
           </div>
         </section>

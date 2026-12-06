@@ -14,7 +14,7 @@ import { withUser } from '@/lib/route';
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ section: string }> };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const sections = new Set(['overview', 'reports', 'tracks', 'promos', 'emails', 'usage']);
+const sections = new Set(['overview', 'reports', 'tracks', 'promos', 'artists', 'emails', 'usage']);
 
 async function audit(
   adminId: string,
@@ -227,6 +227,12 @@ export const GET = withUser(
         })),
       );
       return ok(request, { items });
+    }
+    if (section === 'artists') {
+      const { data, error } = await db().from('artist_images')
+        .select('artist_key,image_path,version,updated_at').order('artist_key').limit(500);
+      if (error) throw new Error(`admin artist images: ${error.message}`);
+      return ok(request, { items: data ?? [] });
     }
     if (section === 'usage') {
       const [

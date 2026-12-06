@@ -1,5 +1,6 @@
 import { fail, ok, clientIp } from '@/lib/http';
 import { searchTrackRows } from '@/lib/catalogue';
+import { db } from '@/lib/db';
 import { limited, serverError } from '@/lib/route';
 import { preflight } from '@/lib/cors';
 
@@ -23,11 +24,22 @@ export async function GET(request: Request) {
       { key: string; name: string; coverUrl: string; plays: number }
     >();
     for (const track of tracks) {
-      const key = track.artist.normalize('NFKC').trim().toLocaleLowerCase('en');
-      const previous = groups.get(key);
-      if (!previous)
-        groups.set(key, { key, name: track.artist, coverUrl: track.coverUrl, plays: 1 });
-      else previous.plays++;
+      for (const credit of track.artist.split(',').map((part) => part.trim()).filter(Boolean)) {
+        const key = credit.normalize('NFKC').trim().toLocaleLowerCase('en');
+        const previous = groups.get(key);
+        if (!previous)
+          groups.set(key, { key, name: credit, coverUrl: track.coverUrl, plays: 1 });
+        else previous.plays++;
+      }
+    }
+    if (groups.size) {
+      const { data, error } = await db().from('artist_images')
+        .select('artist_key,version').in('artist_key', [...groups.keys()]);
+      if (error) throw new Error(`search artist images: ${error.message}`);
+      for (const image of data ?? []) {
+        const artist = groups.get(image.artist_key);
+        if (artist) artist.coverUrl = `/api/artists/${encodeURIComponent(image.artist_key)}/image?v=${image.version}`;
+      }
     }
     const artists = [...groups.values()].slice(0, 20);
     return ok(request, {

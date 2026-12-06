@@ -11,7 +11,7 @@ import { usePlayer } from '@/components/player/PlayerProvider';
 import type { Track } from '@/components/player/types';
 import { callApi } from '@/lib/api';
 
-type ArtistData = { name: string; tracks: Track[] };
+type ArtistData = { name: string; imageUrl?: string | null; tracks: Track[] };
 
 export function ArtistPage({
   artistKey,
@@ -82,7 +82,7 @@ export function ArtistPage({
       <header className="artist-hero">
         <Image
           className="artist-avatar"
-          src={data.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
+          src={data.imageUrl ?? data.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
           alt=""
           width={160}
           height={160}

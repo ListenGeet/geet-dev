@@ -103,13 +103,20 @@ export async function artistPage(key: string) {
       .from('tracks')
       .select(TRACK_COLUMNS)
       .eq('status', 'ready')
-      .eq('artist_key', normalized)
+      .contains('artist_keys', [normalized])
       .order('plays', { ascending: false })
       .limit(100);
     const tracks = rows<TrackRow>(data, error, 'artist tracks');
     if (!tracks.length) return null;
+    const { data: image, error: imageError } = await db()
+      .from('artist_images')
+      .select('image_path,version')
+      .eq('artist_key', normalized)
+      .maybeSingle();
+    if (imageError) throw new Error(`artist image: ${imageError.message}`);
     return {
-      name: tracks[0]?.artist ?? normalized,
+      name: tracks[0]?.artist.split(',').map((part) => part.trim()).find((part) => part.normalize('NFKC').toLocaleLowerCase('en') === normalized) ?? normalized,
+      imageUrl: image ? `/api/artists/${encodeURIComponent(normalized)}/image?v=${image.version}` : null,
       tracks: tracks.map(toTrackDto),
     };
   });
@@ -136,21 +143,27 @@ export async function popularArtistCards(languages: string[], limit = 12) {
     if (!artists.length) return [];
     const { data, error } = await db()
       .from('tracks')
-      .select('artist_key,id,plays')
+      .select('artist_keys,id,plays')
       .eq('status', 'ready')
-      .in(
-        'artist_key',
-        artists.map((artist) => artist.artistKey),
-      )
+      .overlaps('artist_keys', artists.map((artist) => artist.artistKey))
       .order('plays', { ascending: false })
       .limit(limit * 8);
     if (error) throw new Error(`popular artist covers: ${error.message}`);
     const covers = new Map<string, string>();
-    for (const row of (data ?? []) as { artist_key: string; id: string }[])
-      if (!covers.has(row.artist_key)) covers.set(row.artist_key, `/api/cover/${row.id}`);
+    for (const row of (data ?? []) as { artist_keys: string[]; id: string }[])
+      for (const key of row.artist_keys ?? [])
+        if (!covers.has(key)) covers.set(key, `/api/cover/${row.id}`);
+    const { data: images, error: imageError } = await db()
+      .from('artist_images')
+      .select('artist_key,version')
+      .in('artist_key', artists.map((artist) => artist.artistKey));
+    if (imageError) throw new Error(`popular artist images: ${imageError.message}`);
+    const imageVersions = new Map((images ?? []).map((row) => [row.artist_key, row.version]));
     return artists.map((artist) => ({
       ...artist,
-      coverUrl: covers.get(artist.artistKey) ?? '/illustrations/cover-fallback.svg',
+      coverUrl: imageVersions.has(artist.artistKey)
+        ? `/api/artists/${encodeURIComponent(artist.artistKey)}/image?v=${imageVersions.get(artist.artistKey)}`
+        : covers.get(artist.artistKey) ?? '/illustrations/cover-fallback.svg',
     }));
   });
 }

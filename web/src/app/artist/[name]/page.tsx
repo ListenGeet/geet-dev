@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
 
-type ArtistData = { name: string; tracks: Track[] };
+type ArtistData = { name: string; imageUrl?: string | null; tracks: Track[] };
 
 async function getArtist(key: string): Promise<{ artist: ArtistData } | { status: number } | null> {
   const api = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '');

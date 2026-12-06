@@ -4,7 +4,8 @@ const AUDIO = 'geet-audio-v1';       // saved songs (also written by src/lib/off
 const COVERS = 'geet-covers-v1';     // artwork of saved songs (also written by src/lib/offline.ts)
 const SHELL = 'geet-shell-v5';       // static assets
 const PAGES = 'geet-pages-v2';       // HTML of pages the person has visited
-const DATA = 'geet-data-v1';         // small API responses that are safe to reuse offline (lyrics)
+const DATA = 'geet-data-v2';         // small public catalogue responses and lyrics
+const DATA_LIMIT = 100;
 const KEEP = [AUDIO, COVERS, SHELL, PAGES, DATA];
 
 self.addEventListener('install', (e) => {
@@ -48,12 +49,44 @@ async function networkFirst(req, cacheName, timeoutMs, key) {
       fetch(req),
       new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), timeoutMs)),
     ]);
-    if (res && res.ok && !res.redirected) cache.put(k, res.clone());
+    if (res && res.ok && !res.redirected) {
+      await cache.put(k, res.clone());
+      if (cacheName === DATA) {
+        const keys = await cache.keys();
+        await Promise.all(keys.slice(0, Math.max(0, keys.length - DATA_LIMIT)).map((entry) => cache.delete(entry)));
+      }
+    }
     return res;
   } catch (err) {
     const hit = await cache.match(k, { ignoreVary: true });
     if (hit) return hit;
     throw err;
+  }
+}
+
+async function cachePublicData(req) {
+  const cache = await caches.open(DATA);
+  try {
+    const res = await Promise.race([
+      fetch(req),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 5000)),
+    ]);
+    if (res?.ok && !res.redirected && (res.headers.get('content-type') || '').includes('application/json')) {
+      let safe = true;
+      if (new URL(req.url).pathname === '/api/home') {
+        try { safe = (await res.clone().json()).personalized === false; } catch { safe = false; }
+      }
+      if (safe) {
+        await cache.put(req, res.clone());
+        const keys = await cache.keys();
+        await Promise.all(keys.slice(0, Math.max(0, keys.length - DATA_LIMIT)).map((key) => cache.delete(key)));
+      }
+    }
+    return res;
+  } catch (error) {
+    const hit = await cache.match(req, { ignoreVary: true });
+    if (hit) return hit;
+    throw error;
   }
 }
 
@@ -90,6 +123,13 @@ self.addEventListener('fetch', (e) => {
   // Lyrics are small and static: reuse the last copy when offline.
   if (url.pathname.startsWith('/api/lyrics/')) {
     e.respondWith(networkFirst(req, DATA, 5000).catch(() => new Response(JSON.stringify({ lyrics: null }), { status: 200, headers: { 'Content-Type': 'application/json' } })));
+    return;
+  }
+
+  // Cache public song catalogue requests by their full URL. Private APIs never match this list.
+  if (url.pathname === '/api/home' || url.pathname === '/api/search' ||
+      url.pathname === '/api/artists/top' || /^\/api\/artists\/[^/]+$/.test(url.pathname)) {
+    e.respondWith(cachePublicData(req));
     return;
   }
 
