@@ -2,6 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArtistPage } from './ArtistPage';
 import type { Track } from '@/components/player/types';
+import { JsonLd } from '@/components/seo/JsonLd';
+import Link from 'next/link';
+
+function shortMeta(value: string, max: number) {
+  return value.length <= max ? value : `${value.slice(0, max - 1).trimEnd()}…`;
+}
 
 type ArtistData = { name: string; imageUrl?: string | null; tracks: Track[] };
 
@@ -24,12 +30,12 @@ export async function generateMetadata({
   const { name } = await params;
   const key = decodeURIComponent(name);
   const result = await getArtist(key);
-  if (!result || !('artist' in result))
+  if (!result || !('artist' in result) || result.artist.tracks.length === 0)
     return { title: 'Artist', robots: { index: false, follow: false } };
   const { artist } = result;
   return {
-    title: `${artist.name} - Songs & Albums | Geet`,
-    description: `Listen to ${artist.name} on Geet.`,
+    title: { absolute: shortMeta(`${artist.name} - Songs & Albums | Geet`, 60) },
+    description: shortMeta(`Listen to ${artist.name}'s songs on Geet.`, 155),
     alternates: { canonical: `https://listengeet.com/artist/${encodeURIComponent(key)}` },
   };
 }
@@ -39,7 +45,48 @@ export default async function Page({ params }: { params: Promise<{ name: string 
   const key = decodeURIComponent(name);
   const result = await getArtist(key);
   if (result && 'status' in result && result.status === 404) notFound();
+  const artist = result && 'artist' in result ? result.artist : null;
+  if (artist && artist.tracks.length === 0) notFound();
   return (
-    <ArtistPage artistKey={key} initialData={result && 'artist' in result ? result.artist : null} />
+    <>
+      {artist ? (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'MusicGroup',
+            name: artist.name,
+            url: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
+          }}
+        />
+      ) : null}
+      {artist ? (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://listengeet.com' },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: artist.name,
+                item: `https://listengeet.com/artist/${encodeURIComponent(key)}`,
+              },
+            ],
+          }}
+        />
+      ) : null}
+      {artist ? (
+        <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
+          <ol>
+            <li>
+              <Link href="/">Home</Link>
+            </li>
+            <li aria-current="page">{artist.name}</li>
+          </ol>
+        </nav>
+      ) : null}
+      <ArtistPage artistKey={key} initialData={artist} />
+    </>
   );
 }

@@ -9,7 +9,7 @@ export const revalidate = 86_400;
 type CatalogPage = {
   count: number;
   tracks: { id: string; lastModified: string }[];
-  artists: string[];
+  artists: { key: string; lastModified: string }[];
 };
 
 async function getCatalogPage(page: number): Promise<CatalogPage> {
@@ -52,7 +52,9 @@ export default async function sitemap({
     { url: SITE, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITE}/copyright`, changeFrequency: 'yearly', priority: 0.3 },
   ];
+  const artistDates = new Map<string, string>();
   for (const page of pages) {
     urls.push(
       ...page.tracks.map((track) => ({
@@ -61,12 +63,20 @@ export default async function sitemap({
         changeFrequency: 'weekly' as const,
         priority: 0.7,
       })),
-      ...page.artists.map((artist) => ({
-        url: `${SITE}/artist/${encodeURIComponent(artist)}`,
-        changeFrequency: 'weekly' as const,
-        priority: 0.6,
-      })),
     );
+    for (const artist of page.artists) {
+      const previous = artistDates.get(artist.key);
+      if (!previous || artist.lastModified > previous)
+        artistDates.set(artist.key, artist.lastModified);
+    }
   }
+  urls.push(
+    ...[...artistDates].map(([artist, lastModified]) => ({
+      url: `${SITE}/artist/${encodeURIComponent(artist)}`,
+      lastModified,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
+  );
   return urls;
 }

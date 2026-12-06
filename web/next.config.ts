@@ -39,11 +39,14 @@ const config: NextConfig = {
         '/friends/:path*',
         '/j/:path*',
         '/jam/:path*',
+        '/jams/:path*',
         '/library/:path*',
         '/onboarding/:path*',
+        '/offline',
+        '/offline.html',
         '/playlist/:path*',
         '/profile/:path*',
-        '/search/:path*',
+        '/reports/:path*',
         '/sign-in/:path*',
         '/sign-up/:path*',
         '/u/:path*',
@@ -51,6 +54,16 @@ const config: NextConfig = {
       ].map((source) => ({
         source,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      })),
+      {
+        source: '/search/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
+      ...['/', '/t/:id', '/artist/:name'].map((source) => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'public, s-maxage=60, stale-while-revalidate=300' },
+        ],
       })),
     ];
   },

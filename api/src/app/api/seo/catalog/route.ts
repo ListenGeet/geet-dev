@@ -24,9 +24,14 @@ export async function GET(request: Request) {
     if (error) throw new Error(`sitemap catalogue: ${error.message}`);
 
     const tracks = (data ?? []).map((row) => ({ id: row.id, lastModified: row.created_at }));
-    const artists = [
-      ...new Set((data ?? []).flatMap((row) => (row.artist_key ? [row.artist_key] : []))),
-    ];
+    const artistDates = new Map<string, string>();
+    for (const row of data ?? []) {
+      if (row.artist_key && row.created_at) {
+        const previous = artistDates.get(row.artist_key);
+        if (!previous || row.created_at > previous) artistDates.set(row.artist_key, row.created_at);
+      }
+    }
+    const artists = [...artistDates].map(([key, lastModified]) => ({ key, lastModified }));
     return ok(request, { count: count ?? 0, pageSize: PAGE_SIZE, tracks, artists });
   } catch (error) {
     return serverError(request, error);

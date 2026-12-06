@@ -1,5 +1,6 @@
 import HomeScreen, { type HomeData } from './HomeScreen';
 import type { Metadata } from 'next';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
   title: { absolute: 'Geet - Listen to Music Free | listengeet.com' },
@@ -24,5 +25,32 @@ async function getHomeData(): Promise<HomeData | null> {
 }
 
 export default async function HomePage() {
-  return <HomeScreen initialData={await getHomeData()} />;
+  return (
+    <>
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              name: 'Geet',
+              url: 'https://listengeet.com',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: 'https://listengeet.com/search?q={search_term_string}',
+                'query-input': 'required name=search_term_string',
+              },
+            },
+            {
+              '@type': 'Organization',
+              name: 'Geet',
+              url: 'https://listengeet.com',
+              logo: 'https://listengeet.com/icons/icon-512.png',
+            },
+          ],
+        }}
+      />
+      <HomeScreen initialData={await getHomeData()} />
+    </>
+  );
 }

@@ -124,7 +124,7 @@ export function CoverCard({
       <span className="cover-card-image">
         <Image
           src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
-          alt=""
+          alt={`${track.album || track.title} cover`}
           width={180}
           height={180}
           sizes="(max-width: 767px) 148px, 180px"
@@ -168,7 +168,7 @@ export function TrackRows({
           <div className="track-row-main">
             <Image
               src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
-              alt=""
+              alt={`${track.album || track.title} cover`}
               width={48}
               height={48}
               unoptimized
@@ -223,7 +223,7 @@ export function ArtistCards({
           <Link className="artist-card" href={`/artist/${encodeURIComponent(key)}`} key={key}>
             <Image
               src={artist.coverUrl ?? '/illustrations/cover-fallback.svg'}
-              alt=""
+              alt={`${name} artist image`}
               width={96}
               height={96}
               unoptimized

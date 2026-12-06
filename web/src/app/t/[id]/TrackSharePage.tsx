@@ -55,22 +55,10 @@ export function TrackSharePage({ id, initialTrack }: { id: string; initialTrack:
     );
   return (
     <main className="share-page public-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'MusicRecording',
-            name: track.title,
-            byArtist: { '@type': 'MusicGroup', name: track.artist },
-            url: `https://listengeet.com/t/${encodeURIComponent(track.id)}`,
-          }).replace(/</g, '\\u003c'),
-        }}
-      />
       <Image
         className="share-cover"
         src={track.coverUrl ?? '/illustrations/cover-fallback.svg'}
-        alt=""
+        alt={`${track.album || track.title} cover`}
         width={320}
         height={320}
         unoptimized

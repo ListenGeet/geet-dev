@@ -7182,3 +7182,30 @@ h2 {
     transition-duration: 0.01ms !important;
   }
 }
+.seo-breadcrumbs {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  color: var(--text-muted, #a1a1aa);
+  font-size: 0.875rem;
+}
+
+.seo-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seo-breadcrumbs li + li::before {
+  content: '/';
+  margin-right: 0.5rem;
+}
+
+.seo-breadcrumbs a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

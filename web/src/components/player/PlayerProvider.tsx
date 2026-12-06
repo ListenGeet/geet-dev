@@ -722,7 +722,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={value}>
       {children}
-      <audio ref={bindAudio} preload="metadata" hidden />
+      <audio ref={bindAudio} preload="none" hidden />
       <SignInGate open={gateOpen} reason={gateReason} onClose={closeGate} />
     </Context.Provider>
   );

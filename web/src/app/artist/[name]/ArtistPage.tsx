@@ -68,22 +68,11 @@ export function ArtistPage({
   const popular = data.tracks.slice(0, 5);
   return (
     <main className="public-page artist-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'MusicGroup',
-            name: data.name,
-            url: `https://listengeet.com/artist/${encodeURIComponent(artistKey)}`,
-          }).replace(/</g, '\\u003c'),
-        }}
-      />
       <header className="artist-hero">
         <Image
           className="artist-avatar"
           src={data.imageUrl ?? data.tracks[0]?.coverUrl ?? '/illustrations/cover-fallback.svg'}
-          alt=""
+          alt={`${data.name} artist photo`}
           width={160}
           height={160}
           unoptimized
